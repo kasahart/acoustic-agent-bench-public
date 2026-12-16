@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acoustic Agent Bench Leaderboard</title>
+<meta name="description" content="Leaderboard for Acoustic Agent Bench, a benchmark of AI agents that investigate machine noise, vibration and acoustics and report to engineers and operators.">
+<style>
+:root {
+  --ink: #0f253e; --muted: #475f73; --faint: #6b7c8b; --line: #dee7ed;
+  --shade: #f5f8fc; --track: #e3ebf5; --bar: #3363c2; --ci: #10253d;
+  --bg: #fff; --accent: #106b63;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  font-size: 15px; line-height: 1.55; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px;
+  border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+h1 { margin: 0; font-size: 28px; letter-spacing: .1px; }
+.meta { color: var(--muted); font-size: 14px; }
+.lang button, .seg button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; color: var(--muted);
+  padding: 4px 10px; cursor: pointer; }
+.lang button:first-child, .seg button:first-child { border-radius: 4px 0 0 4px; }
+.lang button:last-child, .seg button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.intro { color: var(--muted); max-width: 820px; margin: 16px 0 18px; }
+.intro a, footer a { color: var(--bar); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.controls select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); background: #fff; }
+.wrap { overflow-x: auto; }
+table { border-collapse: separate; border-spacing: 0 3px; width: 100%; min-width: 900px; }
+th { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink); padding: 6px 8px; white-space: nowrap;
+  cursor: pointer; user-select: none; border-bottom: 1px solid var(--line); }
+th.num, td.num { text-align: center; }
+th .arrow { color: var(--faint); font-weight: 400; margin-left: 3px; }
+th small { display: block; font-weight: 400; color: var(--faint); font-size: 11px; }
+td { padding: 6px 8px; vertical-align: middle; }
+tbody tr:nth-child(even) td { background: var(--shade); }
+tbody tr td:first-child { border-radius: 4px 0 0 4px; }
+tbody tr td:last-child { border-radius: 0 4px 4px 0; }
+.model { font-weight: 600; white-space: nowrap; }
+.sub { display: block; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.eff { color: var(--muted); white-space: nowrap; font-size: 14px; }
+.score { width: 260px; }
+.scorebox { display: flex; align-items: center; gap: 10px; }
+.bars { position: relative; flex: 1; height: 22px; }
+.track { position: absolute; left: 0; right: 0; top: 2px; height: 12px; background: var(--track); border-radius: 2px; overflow: hidden; }
+.fill { height: 100%; background: var(--bar); }
+.ci { position: absolute; top: 17px; height: 2px; background: var(--ci); opacity: .55; }
+.ci::before, .ci::after { content: ""; position: absolute; top: -3px; width: 1px; height: 8px; background: var(--ci); }
+.ci::before { left: 0; } .ci::after { right: 0; }
+.pts { font-weight: 700; font-size: 16px; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.cell { display: inline-block; min-width: 64px; padding: 4px 6px; border-radius: 3px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.miss { color: #a1452f; font-size: 12px; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 4px; }
+.legend .cikey { display: inline-block; width: 28px; height: 2px; background: var(--ci); opacity: .55; vertical-align: 3px; margin-right: 4px; position: relative; }
+section.notes { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 14px; max-width: 880px; }
+section.notes h2 { font-size: 16px; color: var(--ink); margin: 12px 0 6px; }
+section.notes ul { padding-left: 20px; margin: 6px 0; }
+footer { margin-top: 24px; color: var(--faint); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Acoustic Agent Bench</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en">English</button><button data-lang="ja">日本語</button>
+  </div>
+</header>
+<p class="intro" id="intro"></p>
+<div class="controls">
+  <div class="seg" role="group" id="viewSeg">
+    <button data-view="categories"></button><button data-view="domains"></button>
+  </div>
+  <label><span id="providerLabel"></span> <select id="provider"></select></label>
+</div>
+<div class="wrap"><table>
+  <thead><tr id="head"></tr></thead>
+  <tbody id="body"></tbody>
+</table></div>
+<div class="legend" id="legend"></div>
+<section class="notes" id="notes"></section>
+<footer id="footer"></footer>
+</main>
+<script>
+const T = {
+  en: {
+    title: 'Acoustic Agent Bench Leaderboard',
+    meta: (v, d) => `v${v} · updated ${d} · 16 tasks · 1,600 points`,
+    intro: 'Can an AI agent decide what to investigate when an operator reports an unusual sound or vibration, and explain what to do next? Each agent gets the same analysis tools and must frame the problem, analyze synthetic recordings, and report to an engineer and an operator. <a href="https://github.com/kasahart/acoustic-agent-bench-public">Repository and example task</a>',
+    views: { categories: 'Scoring categories', domains: 'Domains' },
+    provider: 'Provider', all: 'All',
+    cols: { model: 'Model', effort: 'Effort', score: 'Total', scoreSub: 'bar: points, line: 95% interval',
+      framing: 'Framing', accuracy: 'Accuracy', technical: 'Technical', operator: 'Operator',
+      noise: 'Noise', rotating: 'Rotating machinery', structure: 'Structural dynamics', date: 'Run date' },
+    sub: { framing: '25 / task', accuracy: '40 / task', technical: '20 / task', operator: '15 / task' },
+    miss: n => `${n} task${n > 1 ? 's' : ''} not submitted`,
+    legend: 'Share of available points', ciKey: '95% interval (task bootstrap)',
+    notes: `<h2>How to read this</h2><ul>
+      <li>Each task is worth 100 points: problem framing 25, accuracy against private reference values 40, technical explanation for engineers 20, and operator communication 15. A missing submission scores zero.</li>
+      <li>The line under each bar is a 95% interval from resampling tasks. Overlapping intervals mean the difference is not reliable. Each configuration ran once and received one evaluation.</li>
+      <li>Scoring combines automated numerical checks with an assessment by Claude Opus 5.5, which did not see which model produced each answer.</li>
+      <li>Execution environments varied: Claude Code subagents, Claude Code and Codex CLI in Docker, and local llama.cpp or llama-server. "Unset" means no reasoning effort was specified.</li>
+      <li>DeepSeek-V4.1-Flash-1214 used Unsloth's UD-IQ1_S quantization (233 GB of weights) with <code>reasoning_effort</code> 75. A Qwen3.5-4B trial with a reduced execution budget is not shown.</li>
+      <li>Tasks, input data, reference answers and detailed grading procedures remain private to prevent leakage.</li></ul>`,
+    footer: 'Data: <a href="leaderboard.json">leaderboard.json</a>',
+  },
+  ja: {
+    title: 'Acoustic Agent Bench リーダーボード',
+    meta: (v, d) => `v${v} · ${d} 更新 · 16 問 · 1,600 点満点`,
+    intro: '「いつもと違う音がする」という現場の相談を受けて、AI エージェントは何を調べるかを決め、次にどうすべきかを説明できるか。全エージェントに同じ解析ツールを渡し、課題の設計、合成した録音の解析、技術者と現場担当者への報告までを採点します。<a href="https://github.com/kasahart/acoustic-agent-bench-public/blob/main/README.ja.md">リポジトリと例題</a>',
+    views: { categories: '観点別', domains: '領域別' },
+    provider: '提供元', all: 'すべて',
+    cols: { model: 'モデル', effort: '推論設定', score: '総合点', scoreSub: '棒：得点、線：95% 区間',
+      framing: '課題設計', accuracy: '数値の照合', technical: '専門家向け', operator: '現場向け',
+      noise: '騒音', rotating: '回転機械', structure: '構造', date: '試走日' },
+    sub: { framing: '1 問 25 点', accuracy: '1 問 40 点', technical: '1 問 20 点', operator: '1 問 15 点' },
+    miss: n => `${n} 問未提出`,
+    legend: '満点に対する得点率', ciKey: '95% 区間（問題のブートストラップ）',
+    notes: `<h2>読み方</h2><ul>
+      <li>1 問 100 点で、課題設計 25 点、非公開の正解値との照合 40 点、専門家向けの説明 20 点、現場向けの説明 15 点です。未提出の問題は 0 点です。</li>
+      <li>棒の下の線は、問題を再標本化して求めた 95% 区間です。区間が重なる差は確かとは言えません。各構成は 1 回ずつ実行し、1 回ずつ採点しました。</li>
+      <li>採点は数値の自動照合と Claude Opus 5.5 による評価の組み合わせで、評価側はどのモデルの回答かを知りません。</li>
+      <li>実行環境は構成ごとに異なります（Claude Code のサブエージェント、Docker 上の Claude Code と Codex CLI、ローカルの llama.cpp・llama-server）。「指定なし」は推論の強さを指定していない実行です。</li>
+      <li>DeepSeek-V4.1-Flash-1214 は Unsloth の UD-IQ1_S 量子化（重み 233 GB）、<code>reasoning_effort</code> 75 で実行しました。実行予算を減らした Qwen3.5-4B の試行は載せていません。</li>
+      <li>情報の漏れを防ぐため、問題、入力データ、正解、採点の細部は公開していません。</li></ul>`,
+    footer: 'データ：<a href="leaderboard.json">leaderboard.json</a>',
+  },
+};
+const STOPS = [[0,'#f3f6f8'],[60,'#e2efef'],[80,'#a5dfd4'],[90,'#55beaf'],[95,'#106b63'],[100,'#004842']];
+const hx = c => [1,3,5].map(i => parseInt(c.slice(i,i+2),16));
+function color(v) {
+  for (let k = 0; k < STOPS.length - 1; k++) {
+    const [a, ca] = STOPS[k], [b, cb] = STOPS[k+1];
+    if (v <= b) { const t = (v-a)/(b-a), A = hx(ca), B = hx(cb);
+      return '#' + A.map((x,i) => Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join(''); }
+  }
+  return STOPS[STOPS.length-1][1];
+}
+const params = new URLSearchParams(location.search);
+let lang = params.get('lang') || ((navigator.language || '').startsWith('ja') ? 'ja' : 'en');
+let view = 'categories', sortKey = 'points', sortDir = -1, provider = '', data = null;
+
+function val(r, k) {
+  if (k === 'points') return r.points;
+  if (k in r.categories) return r.categories[k];
+  if (k in r.domains) return r.domains[k] / data.domain_max[k];
+  if (k === 'model') return r.model.toLowerCase();
+  if (k === 'effort') return (lang === 'ja' ? r.effort_ja : r.effort_en).toLowerCase();
+  if (k === 'date') return r.run_date;
+  return 0;
+}
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('#viewSeg button').forEach(b => { b.textContent = t.views[b.dataset.view]; b.setAttribute('aria-pressed', b.dataset.view === view); });
+  document.getElementById('meta').textContent = t.meta(data.version, data.updated);
+  document.getElementById('intro').innerHTML = t.intro;
+  document.getElementById('providerLabel').textContent = t.provider;
+  const sel = document.getElementById('provider');
+  const provs = [...new Set(data.rows.map(r => r.provider))].sort();
+  sel.innerHTML = `<option value="">${t.all}</option>` + provs.map(p => `<option${p === provider ? ' selected' : ''}>${p}</option>`).join('');
+  const groups = view === 'categories' ? ['framing','accuracy','technical','operator'] : ['noise','rotating','structure'];
+  const cols = [['model', t.cols.model, ''], ['effort', t.cols.effort, ''], ['points', t.cols.score, t.cols.scoreSub],
+    ...groups.map(g => [g, t.cols[g], view === 'categories' ? t.sub[g] : `/ ${data.domain_max[g]}`]), ['date', t.cols.date, '']];
+  document.getElementById('head').innerHTML = cols.map(([k, label, sub]) =>
+    `<th data-k="${k}" class="${['model','effort','points'].includes(k) ? '' : 'num'}${k === 'points' ? ' score' : ''}" aria-sort="${sortKey === k ? (sortDir < 0 ? 'descending' : 'ascending') : 'none'}">${label}<span class="arrow">${sortKey === k ? (sortDir < 0 ? '▼' : '▲') : ''}</span>${sub ? `<small>${sub}</small>` : ''}</th>`).join('');
+  const rows = data.rows.filter(r => !provider || r.provider === provider).slice()
+    .sort((a, b) => { const x = val(a, sortKey), y = val(b, sortKey); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || b.points - a.points; });
+  const M = data.max_points;
+  document.getElementById('body').innerHTML = rows.map(r => {
+    const name = r.model.startsWith('DeepSeek') ? r.model.replace(' ', '<span class="sub">') + '</span>' : r.model;
+    const eff = lang === 'ja' ? r.effort_ja : r.effort_en;
+    const har = lang === 'ja' ? r.harness_ja : r.harness_en;
+    const cells = groups.map(g => {
+      const p = view === 'categories' ? Math.round(r.categories[g] * 100) : Math.round(r.domains[g] / data.domain_max[g] * 100);
+      const txt = view === 'categories' ? `${p}%` : `${r.domains[g]}`;
+      return `<td class="num"><span class="cell" style="background:${color(p)};color:${p >= 93 ? '#fff' : '#10253d'}" title="${p}%">${txt}</span></td>`;
+    }).join('');
+    const miss = r.submitted < r.tasks ? `<span class="miss">${t.miss(r.tasks - r.submitted)}</span>` : '';
+    return `<tr>
+      <td><span class="model">${name}</span><span class="sub">${r.provider} · ${har}</span></td>
+      <td class="eff">${eff}</td>
+      <td class="score"><div class="scorebox"><div class="bars" title="95%: ${Math.round(r.ci[0]*M)}–${Math.round(r.ci[1]*M)}">
+        <div class="track"><div class="fill" style="width:${r.points / M * 100}%"></div></div>
+        <div class="ci" style="left:${r.ci[0]*100}%;width:${(r.ci[1]-r.ci[0])*100}%"></div></div>
+        <span class="pts">${r.points.toLocaleString('en-US')}</span></div>${miss}</td>
+      ${cells}
+      <td class="num eff">${r.run_date}</td></tr>`;
+  }).join('');
+  document.getElementById('legend').innerHTML = `<b>${t.legend}</b>` +
+    STOPS.map(([p, c]) => `<span><i style="background:${c}"></i>${p}%</span>`).join('') +
+    `<span style="margin-left:12px"><span class="cikey"></span>${t.ciKey}</span>`;
+  document.getElementById('notes').innerHTML = t.notes;
+  document.getElementById('footer').innerHTML = t.footer;
+  document.querySelectorAll('#head th').forEach(th => th.onclick = () => {
+    const k = th.dataset.k;
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['model','effort'].includes(k) ? 1 : -1; }
+    render();
+  });
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; render(); });
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => {
+  view = b.dataset.view; if (!['points','model','effort','date'].includes(sortKey)) { sortKey = 'points'; sortDir = -1; } render(); });
+document.getElementById('provider').onchange = e => { provider = e.target.value; render(); };
+fetch('leaderboard.json').then(r => r.json()).then(d => { data = d; render(); });
+</script>
+</body>
+</html>

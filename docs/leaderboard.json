@@ -1,0 +1,488 @@
+{
+ "version": "0.2.0",
+ "updated": "2026-12-16",
+ "max_points": 1600,
+ "domain_max": {
+  "noise": 700,
+  "rotating": 700,
+  "structure": 200
+ },
+ "rows": [
+  {
+   "model": "Claude Opus 5.5",
+   "provider": "Anthropic",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1570,
+   "total": 0.981,
+   "ci": [
+    0.965,
+    0.994
+   ],
+   "categories": {
+    "framing": 1.0,
+    "accuracy": 0.97,
+    "technical": 0.96,
+    "operator": 1.0
+   },
+   "domains": {
+    "noise": 692,
+    "rotating": 685,
+    "structure": 192
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-11-25"
+  },
+  {
+   "model": "Claude Fable 5.2",
+   "provider": "Anthropic",
+   "effort_en": "Unset",
+   "effort_ja": "指定なし",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1566,
+   "total": 0.979,
+   "ci": [
+    0.96,
+    0.994
+   ],
+   "categories": {
+    "framing": 1.0,
+    "accuracy": 0.99,
+    "technical": 0.97,
+    "operator": 0.94
+   },
+   "domains": {
+    "noise": 698,
+    "rotating": 671,
+    "structure": 197
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-08"
+  },
+  {
+   "model": "GPT-6.3-Astra",
+   "provider": "OpenAI",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Codex CLI (Docker)",
+   "harness_ja": "Codex CLI（Docker）",
+   "points": 1560,
+   "total": 0.975,
+   "ci": [
+    0.936,
+    0.999
+   ],
+   "categories": {
+    "framing": 0.99,
+    "accuracy": 0.97,
+    "technical": 0.97,
+    "operator": 0.97
+   },
+   "domains": {
+    "noise": 692,
+    "rotating": 697,
+    "structure": 170
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-12"
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "provider": "Anthropic",
+   "effort_en": "max",
+   "effort_ja": "max",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1559,
+   "total": 0.974,
+   "ci": [
+    0.95,
+    0.994
+   ],
+   "categories": {
+    "framing": 1.0,
+    "accuracy": 0.96,
+    "technical": 0.98,
+    "operator": 0.97
+   },
+   "domains": {
+    "noise": 675,
+    "rotating": 687,
+    "structure": 197
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-11-25"
+  },
+  {
+   "model": "Claude Opus 5",
+   "provider": "Anthropic",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Claude Code (Docker)",
+   "harness_ja": "Claude Code（Docker）",
+   "points": 1539,
+   "total": 0.962,
+   "ci": [
+    0.938,
+    0.982
+   ],
+   "categories": {
+    "framing": 1.0,
+    "accuracy": 0.95,
+    "technical": 0.95,
+    "operator": 0.94
+   },
+   "domains": {
+    "noise": 675,
+    "rotating": 668,
+    "structure": 196
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-09"
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "provider": "Anthropic",
+   "effort_en": "medium",
+   "effort_ja": "medium",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1531,
+   "total": 0.957,
+   "ci": [
+    0.924,
+    0.984
+   ],
+   "categories": {
+    "framing": 1.0,
+    "accuracy": 0.94,
+    "technical": 0.96,
+    "operator": 0.94
+   },
+   "domains": {
+    "noise": 668,
+    "rotating": 673,
+    "structure": 191
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-11-25"
+  },
+  {
+   "model": "GPT-6.2-Sol",
+   "provider": "OpenAI",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Codex CLI (Docker)",
+   "harness_ja": "Codex CLI（Docker）",
+   "points": 1523,
+   "total": 0.952,
+   "ci": [
+    0.9,
+    0.987
+   ],
+   "categories": {
+    "framing": 0.98,
+    "accuracy": 0.94,
+    "technical": 0.95,
+    "operator": 0.94
+   },
+   "domains": {
+    "noise": 684,
+    "rotating": 677,
+    "structure": 161
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-09"
+  },
+  {
+   "model": "Claude Sonnet 5.5",
+   "provider": "Anthropic",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1499,
+   "total": 0.937,
+   "ci": [
+    0.879,
+    0.978
+   ],
+   "categories": {
+    "framing": 0.97,
+    "accuracy": 0.92,
+    "technical": 0.92,
+    "operator": 0.94
+   },
+   "domains": {
+    "noise": 681,
+    "rotating": 665,
+    "structure": 154
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-09"
+  },
+  {
+   "model": "Claude Opus 4.8",
+   "provider": "Anthropic",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Claude Code (Docker)",
+   "harness_ja": "Claude Code（Docker）",
+   "points": 1451,
+   "total": 0.907,
+   "ci": [
+    0.857,
+    0.946
+   ],
+   "categories": {
+    "framing": 0.98,
+    "accuracy": 0.9,
+    "technical": 0.83,
+    "operator": 0.91
+   },
+   "domains": {
+    "noise": 647,
+    "rotating": 646,
+    "structure": 159
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-09"
+  },
+  {
+   "model": "Claude Haiku 5.5",
+   "provider": "Anthropic",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1427,
+   "total": 0.892,
+   "ci": [
+    0.839,
+    0.936
+   ],
+   "categories": {
+    "framing": 0.96,
+    "accuracy": 0.84,
+    "technical": 0.89,
+    "operator": 0.94
+   },
+   "domains": {
+    "noise": 655,
+    "rotating": 611,
+    "structure": 162
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-09"
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "provider": "Anthropic",
+   "effort_en": "low",
+   "effort_ja": "low",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1410,
+   "total": 0.881,
+   "ci": [
+    0.817,
+    0.938
+   ],
+   "categories": {
+    "framing": 0.97,
+    "accuracy": 0.85,
+    "technical": 0.86,
+    "operator": 0.84
+   },
+   "domains": {
+    "noise": 631,
+    "rotating": 617,
+    "structure": 162
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-11-25"
+  },
+  {
+   "model": "Claude Haiku 5.5",
+   "provider": "Anthropic",
+   "effort_en": "Unset",
+   "effort_ja": "指定なし",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1370,
+   "total": 0.856,
+   "ci": [
+    0.802,
+    0.901
+   ],
+   "categories": {
+    "framing": 0.93,
+    "accuracy": 0.82,
+    "technical": 0.85,
+    "operator": 0.84
+   },
+   "domains": {
+    "noise": 616,
+    "rotating": 605,
+    "structure": 149
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-11-25"
+  },
+  {
+   "model": "Claude Sonnet 5.5",
+   "provider": "Anthropic",
+   "effort_en": "Unset",
+   "effort_ja": "指定なし",
+   "harness_en": "Claude Code subagent",
+   "harness_ja": "Claude Code サブエージェント",
+   "points": 1350,
+   "total": 0.844,
+   "ci": [
+    0.765,
+    0.913
+   ],
+   "categories": {
+    "framing": 0.93,
+    "accuracy": 0.84,
+    "technical": 0.84,
+    "operator": 0.72
+   },
+   "domains": {
+    "noise": 608,
+    "rotating": 613,
+    "structure": 129
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-11-25"
+  },
+  {
+   "model": "DeepSeek-V4.1-Flash-1214 UD-IQ1_S",
+   "provider": "DeepSeek",
+   "effort_en": "reasoning_effort 75",
+   "effort_ja": "reasoning_effort 75",
+   "harness_en": "llama.cpp, local",
+   "harness_ja": "llama.cpp（ローカル）",
+   "points": 1344,
+   "total": 0.84,
+   "ci": [
+    0.705,
+    0.926
+   ],
+   "categories": {
+    "framing": 0.91,
+    "accuracy": 0.89,
+    "technical": 0.84,
+    "operator": 0.59
+   },
+   "domains": {
+    "noise": 647,
+    "rotating": 550,
+    "structure": 148
+   },
+   "submitted": 15,
+   "tasks": 16,
+   "run_date": "2026-12-16"
+  },
+  {
+   "model": "Qwen4-35B-A3B Q8",
+   "provider": "Qwen",
+   "effort_en": "Thinking on",
+   "effort_ja": "思考オン",
+   "harness_en": "llama-server, local",
+   "harness_ja": "llama-server（ローカル）",
+   "points": 1147,
+   "total": 0.717,
+   "ci": [
+    0.562,
+    0.844
+   ],
+   "categories": {
+    "framing": 0.8,
+    "accuracy": 0.71,
+    "technical": 0.69,
+    "operator": 0.62
+   },
+   "domains": {
+    "noise": 522,
+    "rotating": 499,
+    "structure": 126
+   },
+   "submitted": 14,
+   "tasks": 16,
+   "run_date": "2026-12-08"
+  },
+  {
+   "model": "Claude Opus 4.5",
+   "provider": "Anthropic",
+   "effort_en": "high",
+   "effort_ja": "high",
+   "harness_en": "Claude Code (Docker)",
+   "harness_ja": "Claude Code（Docker）",
+   "points": 1086,
+   "total": 0.678,
+   "ci": [
+    0.56,
+    0.781
+   ],
+   "categories": {
+    "framing": 0.77,
+    "accuracy": 0.62,
+    "technical": 0.65,
+    "operator": 0.72
+   },
+   "domains": {
+    "noise": 529,
+    "rotating": 472,
+    "structure": 85
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-09"
+  },
+  {
+   "model": "Qwen3.5-4B BF16",
+   "provider": "Qwen",
+   "effort_en": "Thinking on",
+   "effort_ja": "思考オン",
+   "harness_en": "llama-server, local",
+   "harness_ja": "llama-server（ローカル）",
+   "points": 344,
+   "total": 0.215,
+   "ci": [
+    0.144,
+    0.304
+   ],
+   "categories": {
+    "framing": 0.31,
+    "accuracy": 0.15,
+    "technical": 0.14,
+    "operator": 0.31
+   },
+   "domains": {
+    "noise": 198,
+    "rotating": 116,
+    "structure": 29
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-13"
+  }
+ ]
+}

@@ -30,7 +30,7 @@ python toolkit/example.py
 
 ## 評価結果
 
-**v0.2.0（2026年12月16日時点）**
+**v0.2.0（2026年12月16日時点）** · [リーダーボード（並べ替えできます）](https://kasahart.github.io/acoustic-agent-bench-public/?lang=ja)
 
 ![17構成の総合点と観点別得点率。総合点は1,600点満点で、Claude Opus 5.5（high）が1,570点、Claude Fable 5.2（指定なし）が1,566点、GPT-6.3-Astra（high）が1,560点。](./results.png)
 
