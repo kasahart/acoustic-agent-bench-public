@@ -30,9 +30,9 @@ python toolkit/example.py
 
 ## 評価結果
 
-**v0.2.0（2026年12月13日時点）**
+**v0.2.0（2026年12月16日時点）**
 
-![16構成の総合点と観点別得点率。総合点は1,600点満点で、Claude Opus 5.5（high）が1,570点、Claude Fable 5.2（指定なし）が1,566点、GPT-6.3-Astra（high）が1,560点。](./results.png)
+![17構成の総合点と観点別得点率。総合点は1,600点満点で、Claude Opus 5.5（high）が1,570点、Claude Fable 5.2（指定なし）が1,566点、GPT-6.3-Astra（high）が1,560点。](./results.png)
 
 青い棒は16問の総合点（1,600点満点）です。緑が濃いほど、その観点の得点率が高いことを示します。各構成とも試行と判定は1回で、実行環境も異なるため、僅差での優劣は判断できません。
 
@@ -46,6 +46,7 @@ python toolkit/example.py
 - Claude Opus 5.5、Fable 5.2、Sonnet 5.5、Haiku 5.5 は Claude Code のサブエージェントとして実行しました。「指定なし」は推論設定を明示しなかった構成です。
 - Claude Opus 5、4.8、4.5 は Claude Code、GPT は Codex CLI を使い、いずれも Docker 上で実行しました。
 - Qwen はローカルの llama-server で実行しました。実行予算を減らした参考試行は除いています。
+- DeepSeek-V4.1-Flash-1214 はローカルの llama.cpp で、Unsloth の UD-IQ1_S 量子化（重み 233 GB）、`reasoning_effort` 75 で実行しました。1問は回答が未提出で0点です。
 
 </details>
 
