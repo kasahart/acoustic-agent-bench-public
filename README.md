@@ -6,7 +6,7 @@ When an operator reports an unusual sound or vibration, can an AI agent decide w
 
 **Every agent gets the same analysis tools.** Agents choose the metrics and settings and decide what the results mean. Implementing metrics and looking up standards are outside the scope of the evaluation.
 
-Try the [Python toolkit](./toolkit/) on the [labeling machine example](./toolkit/example.py). The bundle includes the 25 Python functions below. The MCP server is available during evaluation only. Run these commands from the repository root with Python 3.10 or newer.
+Try the [Python toolkit](./toolkit/) on the [labeling machine example](./toolkit/example.py). The bundle includes the 25 Python functions below. The MCP server is available during evaluation only. The toolkit uses wandas and wandas-extras for supported calculations. Run these commands from the repository root with Git and Python 3.10 or newer installed.
 
 ```sh
 python -m pip install ./toolkit

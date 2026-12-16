@@ -2,13 +2,17 @@
 
 [Back to Acoustic Agent Bench](../README.md)
 
-This preview includes 22 analysis functions and 3 plotting functions from the default Acoustic Agent Bench implementation. It omits the MCP server, alternative backends, and run logging. It also excludes the evaluation tasks, input data, generators, reference answers, and scoring code.
+This preview bundles 22 analysis functions and 3 plotting functions with the public example. It excludes the MCP server, evaluation tasks, input data, generators, reference answers, scoring code and run logs.
 
-The default implementation uses NumPy and SciPy for signal processing and MoSQITo for sound quality metrics. It runs without wandas.
+- **wandas** computes Welch spectra, spectrograms, spectral peaks and kurtosis, envelope spectra, FRFs, coherence and supported sound level settings.
+- **wandas-extras** provides tachometer edge detection, order analysis, modal analysis, amplitude histograms and full-scale checks.
+- **aabench-toolkit** exposes the agent-facing Python API, converts units and result formats, and implements the remaining calculations. MoSQITo provides the optional sound quality metrics.
+
+The benchmark results in the repository were measured with the benchmark's built-in implementation. This preview uses the same function names and output formats. Some values, including spectral kurtosis and A-weighted levels, can differ because the implementations use different frame boundaries or filters.
 
 ## Try the example
 
-From this directory, run the following commands in a Python 3.10 or newer virtual environment.
+From this directory, run the following commands in a Python 3.10 or newer virtual environment with Git installed.
 
 ```sh
 python -m pip install .
@@ -37,7 +41,7 @@ for name, item in tk.REGISTRY.items():
 help(tk.spectrogram)
 ```
 
-Plotting requires Matplotlib, and sound quality metrics require MoSQITo. To install both, run `python -m pip install ".[plots,psycho]"`.
+Plotting uses Matplotlib and the optional sound quality metrics use MoSQITo. To install with the sound quality dependencies, run `python -m pip install ".[plots,psycho]"`.
 
 ### Working with WAV files
 

@@ -5,9 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from scipy import optimize
-from scipy import signal as sps
 
+from . import _wandas
 from ._base import G, load_signal, segment, tool
 
 # Input unit to quantity and SI scale factor
@@ -94,13 +93,7 @@ def frf(signal: str, input_channel: int, output_channel: int, estimator: str = "
     xi, yo = load_signal(signal, input_channel), load_signal(signal, output_channel)
     fs = xi.fs
     nover = int(nfft * overlap)
-    kw = dict(fs=fs, window=window, nperseg=nfft, noverlap=nover)
-    f, gxx = sps.welch(xi.x, **kw)
-    _, gyy = sps.welch(yo.x, **kw)
-    _, gxy = sps.csd(xi.x, yo.x, **kw)
-    h1 = gxy / gxx
-    h2 = gyy / np.conj(gxy)
-    coh = np.abs(gxy) ** 2 / (gxx * gyy)
+    f, h1, h2, coh = _wandas.frf(xi.x, yo.x, fs, xi.unit, yo.unit, nfft, nfft - nover, window)
     h = {"H1": h1, "H2": h2, "Hv": np.sqrt(np.abs(h1 * h2)) * np.exp(1j * np.angle(h1))}[estimator]
     typ = "as_measured"
     if output_type != "as_measured":
@@ -139,39 +132,6 @@ def _frf_arrays(frf_result):
     return np.asarray(get["freq_hz"]), h, get.get("coherence"), {"inertance": 2, "mobility": 1, "receptance": 0}[typ]
 
 
-def _half_power(f, mag, i):
-    half = mag[i] / np.sqrt(2)
-    lo, hi = i, i
-    while lo > 0 and mag[lo] > half:
-        lo -= 1
-    while hi < len(mag) - 1 and mag[hi] > half:
-        hi += 1
-    fl = np.interp(half, [mag[lo], mag[lo + 1]], [f[lo], f[lo + 1]])
-    fh = np.interp(half, [mag[hi], mag[hi - 1]], [f[hi], f[hi - 1]])
-    return (fh - fl) / (2 * f[i])
-
-
-def _sdof_fit(f, h, fr0, z0, lo, hi):
-    """Fit one mode and residual stiffness and mass terms to receptance over [lo, hi] by complex least squares."""
-    m = (f >= lo) & (f <= hi) & (f > 0)  # Residual terms diverge at DC.
-    if m.sum() < 4:  # Fall back to half-power estimates if too few points remain.
-        return fr0, z0
-    w, hb = 2 * np.pi * f[m], h[m]
-    wr0 = 2 * np.pi * fr0
-    a0 = hb[np.argmin(np.abs(f[m] - fr0))] * (2j * z0 * wr0**2)
-
-    def model(p):
-        return ((p[2] + 1j * p[3]) / (p[0] ** 2 - w**2 + 2j * p[1] * p[0] * w)
-                + (p[4] + 1j * p[5]) + (p[6] + 1j * p[7]) / w**2)
-
-    def res(p):
-        r = (model(p) - hb) / np.max(np.abs(hb))
-        return np.concatenate([r.real, r.imag])
-
-    sol = optimize.least_squares(res, [wr0, z0, a0.real, a0.imag, 0.0, 0.0, 0.0, 0.0], x_scale="jac")
-    return sol.x[0] / (2 * np.pi), abs(sol.x[1])
-
-
 @tool("Vibration")
 def modal_parameters(frf_result: str, method: str = "half_power", fmin: float | None = None,
                      fmax: float | None = None, min_prominence_db: float = 6.0,
@@ -186,25 +146,5 @@ def modal_parameters(frf_result: str, method: str = "half_power", fmin: float | 
     if method not in ("half_power", "sdof_fit"):
         raise ValueError('method must be half_power or sdof_fit')
     f, h, coh, k = _frf_arrays(frf_result)
-    mag = np.abs(h)
-    sel = np.ones_like(f, dtype=bool)
-    if fmin is not None:
-        sel &= f >= fmin
-    if fmax is not None:
-        sel &= f <= fmax
-    if bands_hz:
-        idx = [int(np.flatnonzero((f >= lo) & (f <= hi))[np.argmax(mag[(f >= lo) & (f <= hi)])]) for lo, hi in bands_hz]
-    else:
-        i_sel = np.flatnonzero(sel)
-        pk, _ = sps.find_peaks(20 * np.log10(mag[i_sel] + 1e-300), prominence=min_prominence_db)
-        idx = i_sel[pk]
-    hr = h / (2j * np.pi * np.maximum(f, 1e-9)) ** k  # Fit the receptance.
-    modes = []
-    for j, i in enumerate(idx):
-        fr, z = float(f[i]), float(_half_power(f, mag, i))
-        if method == "sdof_fit":
-            lo, hi = bands_hz[j] if bands_hz else (fr * (1 - 3 * z), fr * (1 + 3 * z))
-            fr, z = _sdof_fit(f, hr, fr, max(z, 1e-3), lo, hi)
-        modes.append({"freq_hz": float(fr), "damping_ratio": float(z), "peak_magnitude": float(mag[i]),
-                      "coherence_at_peak": None if coh is None else float(np.asarray(coh)[i])})
+    modes = _wandas.modal_parameters(f, h, coh, k, method, fmin, fmax, min_prominence_db, bands_hz)
     return {"modes": modes, "method": method, "df_hz": float(f[1] - f[0])}

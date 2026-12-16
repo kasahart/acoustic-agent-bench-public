@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import signal as sps
 
-from . import dsp
+from . import _wandas, dsp
 from ._base import db_ref, load_signal, segment, tool
 
 TIME_CONSTANTS = {"F": 0.125, "S": 1.0, "I": 0.035}
@@ -87,14 +87,17 @@ def sound_level(signal: str, channel: int = 0, frequency_weighting: str = "A", t
     if time_weighting not in TIME_CONSTANTS:
         raise ValueError('time_weighting must be F, S or I')
     sig = load_signal(signal, channel)
-    sos = weighting_sos(frequency_weighting, sig.fs)
     ref = db_ref(sig.unit)
-    xw = sig.x if sos is None else sps.sosfilt(sos, sig.x)
-    tau = TIME_CONSTANTS[time_weighting]
-    a = np.exp(-1.0 / (sig.fs * tau))
-    e = sps.lfilter([1 - a], [1, -a], xw**2)
-    lev = 10 * np.log10(e / ref**2 + 1e-300)
-    leq = float(10 * np.log10(np.mean(xw**2) / ref**2))
+    if _wandas.sound_level_supported(sig.unit, frequency_weighting, time_weighting):
+        xw, lev, leq = _wandas.sound_level(sig.x, sig.fs, sig.unit, frequency_weighting, time_weighting)
+    else:
+        sos = weighting_sos(frequency_weighting, sig.fs)
+        xw = sig.x if sos is None else sps.sosfilt(sos, sig.x)
+        tau = TIME_CONSTANTS[time_weighting]
+        a = np.exp(-1.0 / (sig.fs * tau))
+        e = sps.lfilter([1 - a], [1, -a], xw**2)
+        lev = 10 * np.log10(e / ref**2 + 1e-300)
+        leq = float(10 * np.log10(np.mean(xw**2) / ref**2))
     i0 = int(ignore_initial_s * sig.fs)
     lw = lev[i0:]
     step = max(1, int(sig.fs / history_rate_hz))

@@ -3,7 +3,12 @@ name = "aabench-toolkit"
 version = "0.1.0.dev1"
 description = "Python tools for acoustic and vibration analysis in Acoustic Agent Bench"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "scipy>=1.11"]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "wandas==0.15.0",
+    "wandas-extras @ git+https://github.com/kasahart/wandas-extras.git@fb0730ed225d6c04a17156db168597a8b1319ecc",
+]
 
 [project.optional-dependencies]
 plots = ["matplotlib>=3.7"]

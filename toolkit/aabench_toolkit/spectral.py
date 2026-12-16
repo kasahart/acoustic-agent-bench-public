@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 from scipy import signal as sps
-from scipy.stats import kurtosis
 
+from . import _wandas
 from .io import read_json
 from ._base import Signal, db_ref, load_signal, segment, tool
 
@@ -39,22 +39,7 @@ def signal_stats(signal: str, channel: int = 0, t_start: float | None = None, t_
         chans = read_json(Path(signal).parent / "meta.json")["channels"]
         idx = channel if isinstance(channel, int) else [c["name"] for c in chans].index(channel)
         meta_fs = float(chans[idx]["full_scale"])
-    rms = float(np.sqrt(np.mean(x**2)))
-    peak = float(np.max(np.abs(x)))
-    out = {
-        "unit": sig.unit, "rms": rms, "peak": peak, "mean": float(np.mean(x)),
-        "crest_factor": peak / rms if rms > 0 else None, "kurtosis": float(kurtosis(x, fisher=False)),
-        "rms_db": float(20 * np.log10(rms / db_ref(sig.unit))), "peak_db": float(20 * np.log10(peak / db_ref(sig.unit))),
-        "db_ref": db_ref(sig.unit),
-    }
-    if meta_fs is not None:
-        counts, edges = np.histogram(x, bins=histogram_bins, range=(-meta_fs, meta_fs))
-        out.update({
-            "full_scale": meta_fs, "peak_over_full_scale": peak / meta_fs,
-            "fraction_near_full_scale": float(np.mean(np.abs(x) >= 0.999 * meta_fs)),
-            "histogram": {"edges": edges, "counts": counts},
-        })
-    return out
+    return _wandas.signal_stats(x, sig.fs, sig.unit, meta_fs, histogram_bins)
 
 
 def _check(window: str, scaling: str):
@@ -67,8 +52,7 @@ def _check(window: str, scaling: str):
 def _frames_spectrum(x, fs, window, nfft, overlap, scaling):
     """Return frequency, time and scaled one-sided frame spectra indexed by frequency and time."""
     nover = int(round(nfft * overlap))
-    f, t, p = sps.spectrogram(x, fs, window=window, nperseg=nfft, noverlap=nover,
-                              scaling="density" if scaling == "psd" else "spectrum", mode="psd")
+    f, t, p = _wandas.frame_power(x, fs, window, nfft, nover, density=scaling == "psd")
     if scaling == "rms":
         p = np.sqrt(p)
     elif scaling == "peak":
@@ -95,12 +79,12 @@ def spectrum(signal: str, channel: int = 0, window: str = "hann", nfft: int = 81
     x = segment(sig, t_start, t_end)
     if nfft > len(x):
         raise ValueError(f'nfft={nfft} exceeds the interval length of {len(x)} samples')
-    f, _, p = _frames_spectrum(x, sig.fs, window, nfft, overlap, scaling)
-    n_avg = int(p.shape[1])
     if average == "linear":
-        v = np.sqrt(np.mean(p**2, axis=1)) if scaling in ("rms", "peak") else np.mean(p, axis=1)
+        f, v, n_avg = _wandas.spectrum(x, sig.fs, sig.unit, window, nfft, overlap, scaling)
     else:
+        f, _, p = _frames_spectrum(x, sig.fs, window, nfft, overlap, scaling)
         v = np.max(p, axis=1)
+        n_avg = p.shape[1]
     m = np.ones_like(f, dtype=bool)
     if fmin is not None:
         m &= f >= fmin
@@ -128,27 +112,14 @@ def spectral_peaks(signal: str, channel: int = 0, window: str = "hann", nfft: in
     """
     if interpolation not in ("none", "parabolic"):
         raise ValueError('interpolation must be none or parabolic')
-    sp = spectrum.__wrapped__(signal, channel, window, nfft, overlap, "linear", "rms", t_start, t_end, None, None)
-    f, a, lv = sp["freq_hz"], sp["values"], sp["level_db"]
-    idx, prop = sps.find_peaks(lv, prominence=min_prominence_db)
-    keep = np.ones(len(idx), dtype=bool)
-    if fmin is not None:
-        keep &= f[idx] >= fmin
-    if fmax is not None:
-        keep &= f[idx] <= fmax
-    idx, prom = idx[keep], prop["prominences"][keep]
-    order = np.argsort(lv[idx])[::-1][:max_peaks]
-    peaks = []
-    for i, pr in zip(idx[order], prom[order]):
-        fi, li = f[i], lv[i]
-        if interpolation == "parabolic" and 0 < i < len(f) - 1:
-            al, b, c = lv[i - 1], lv[i], lv[i + 1]
-            d = 0.5 * (al - c) / (al - 2 * b + c)
-            fi, li = f[i] + d * sp["df_hz"], b - 0.25 * (al - c) * d
-        peaks.append({"freq_hz": float(fi), "amplitude_rms": float(sp["db_ref"] * 10 ** (li / 20)),
-                      "level_db": float(li), "prominence_db": float(pr)})
-    peaks.sort(key=lambda p: p["freq_hz"])
-    return {"peaks": peaks, "df_hz": sp["df_hz"], "unit": sp["unit"], "db_ref": sp["db_ref"]}
+    _check(window, "rms")
+    sig = load_signal(signal, channel)
+    x = segment(sig, t_start, t_end)
+    if nfft > len(x):
+        raise ValueError(f'nfft={nfft} exceeds the interval length of {len(x)} samples')
+    return _wandas.spectral_peaks(
+        x, sig.fs, sig.unit, window, nfft, overlap, fmin, fmax, min_prominence_db, max_peaks, interpolation
+    )
 
 
 @tool("Frequency analysis")

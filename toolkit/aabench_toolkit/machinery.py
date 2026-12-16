@@ -3,21 +3,15 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy import signal as sps
+from wandas_extras.operations import rising_edge_times
 
-from . import dsp
+from . import _wandas, dsp
 from ._base import db_ref, load_signal, tool
 from .spectral import WINDOWS
 
 
 def _pulse_times(tach, fs, pulses_per_rev, threshold):
-    thr = 0.5 * (np.max(tach) + np.min(tach)) if threshold is None else threshold
-    edges = np.flatnonzero((tach[1:] > thr) & (tach[:-1] <= thr)) + 1
-    if len(edges) < 3:
-        raise ValueError('Fewer than three rising edges detected. Check the tachometer threshold.')
-    # Refine rising-edge times by linear interpolation.
-    frac = (thr - tach[edges - 1]) / (tach[edges] - tach[edges - 1])
-    t = (edges - 1 + frac) / fs
+    t = rising_edge_times(tach, fs, threshold)
     rev = np.arange(len(t)) / pulses_per_rev
     return t, rev
 
@@ -35,16 +29,6 @@ def rpm_profile(signal: str, tacho_channel: int, pulses_per_rev: int = 1, thresh
     return {"time_s": 0.5 * (t[1:] + t[:-1]), "rpm": rpm, "rpm_min": float(rpm.min()), "rpm_max": float(rpm.max())}
 
 
-def _angle_resample(signal, channel, tacho_channel, pulses_per_rev, samples_per_rev, threshold):
-    sig = load_signal(signal, channel)
-    tach = load_signal(signal, tacho_channel)
-    t, rev = _pulse_times(tach.x, tach.fs, pulses_per_rev, threshold)
-    theta = np.arange(rev[0], rev[-1], 1 / samples_per_rev)
-    tg = np.interp(theta, rev, t)
-    xa = np.interp(tg, np.arange(len(sig.x)) / sig.fs, sig.x)
-    return sig, theta, tg, xa
-
-
 @tool("Rotating machinery")
 def order_spectrum(signal: str, channel: int, tacho_channel: int, pulses_per_rev: int = 1,
                    samples_per_rev: int = 64, revs_per_block: int = 16, window: str = "hann",
@@ -57,17 +41,11 @@ def order_spectrum(signal: str, channel: int, tacho_channel: int, pulses_per_rev
     """
     if window not in WINDOWS:
         raise ValueError(f'window must be one of {WINDOWS}')
-    sig, theta, tg, xa = _angle_resample(signal, channel, tacho_channel, pulses_per_rev, samples_per_rev, threshold)
-    if rpm_range is not None:
-        rpm_t = 60 / np.gradient(tg, theta)
-        m = (rpm_t >= rpm_range[0]) & (rpm_t <= rpm_range[1])
-        xa = xa[m]
-    o, p = sps.welch(xa, samples_per_rev, window=window, nperseg=samples_per_rev * revs_per_block,
-                     scaling="spectrum")
-    amp = np.sqrt(p)
-    return {"order": o, "amplitude_rms": amp, "level_db": 20 * np.log10(amp / db_ref(sig.unit) + 1e-300),
-            "d_order": 1 / revs_per_block, "n_averages": int(len(xa) // (samples_per_rev * revs_per_block / 2) - 1),
-            "unit": sig.unit, "db_ref": db_ref(sig.unit)}
+    sig = load_signal(signal, channel)
+    tach = load_signal(signal, tacho_channel)
+    return _wandas.order_spectrum(
+        sig, tach, pulses_per_rev, samples_per_rev, revs_per_block, window, threshold, rpm_range
+    )
 
 
 @tool("Rotating machinery")
@@ -80,22 +58,11 @@ def order_tracks(signal: str, channel: int, tacho_channel: int, orders: list[flo
     resolution at the expense of speed resolution. Return rpm per block and tracks keyed by
     order.
     """
-    sig, theta, tg, xa = _angle_resample(signal, channel, tacho_channel, pulses_per_rev, samples_per_rev, threshold)
-    nb = samples_per_rev * revs_per_block
-    w = sps.get_window(window, nb)
-    gain = np.sum(w) / nb
-    rpms, tr = [], {str(o): [] for o in orders}
-    for i0 in range(0, len(xa) - nb + 1, nb // 2):
-        seg = xa[i0:i0 + nb]
-        X = np.fft.rfft(seg * w) / (nb * gain)
-        oo = np.fft.rfftfreq(nb, 1 / samples_per_rev)
-        rpms.append(60 * revs_per_block / (tg[i0 + nb - 1] - tg[i0]))
-        for o in orders:
-            k = int(np.argmin(np.abs(oo - o)))
-            sl = slice(max(k - 1, 0), k + 2)
-            tr[str(o)].append(float(np.sqrt(2) * np.max(np.abs(X[sl]))))
-    return {"rpm": np.array(rpms), "tracks": {k: np.array(v) for k, v in tr.items()}, "unit": sig.unit,
-            "d_order": 1 / revs_per_block}
+    sig = load_signal(signal, channel)
+    tach = load_signal(signal, tacho_channel)
+    return _wandas.order_tracks(
+        sig, tach, orders, pulses_per_rev, samples_per_rev, revs_per_block, window, threshold
+    )
 
 
 @tool("Rotating machinery")
@@ -110,8 +77,7 @@ def campbell(signal: str, channel: int, tacho_channel: int, pulses_per_rev: int 
     sig = load_signal(signal, channel)
     tach = load_signal(signal, tacho_channel)
     t, rev = _pulse_times(tach.x, tach.fs, pulses_per_rev, threshold)
-    f, tt, p = sps.spectrogram(sig.x, sig.fs, window=window, nperseg=nfft, noverlap=int(nfft * overlap),
-                               scaling="spectrum")
+    f, tt, p = _wandas.frame_power(sig.x, sig.fs, window, nfft, int(nfft * overlap))
     rpm_pulse = 60 * np.diff(rev) / np.diff(t)
     rpm = np.interp(tt, 0.5 * (t[1:] + t[:-1]), rpm_pulse)
     m = np.ones_like(f, dtype=bool) if fmax is None else f <= fmax
@@ -129,15 +95,7 @@ def spectral_kurtosis(signal: str, channel: int = 0, nfft: int = 256, overlap: f
     kurtosis (zero for Gaussian noise) and max_freq_hz within the requested band.
     """
     sig = load_signal(signal, channel)
-    f, _, z = sps.stft(sig.x, sig.fs, window="hann", nperseg=nfft, noverlap=int(nfft * overlap))
-    a2 = np.abs(z) ** 2
-    sk = np.mean(a2**2, axis=1) / (np.mean(a2, axis=1) ** 2 + 1e-300) - 2
-    m = (f > 0) & (f < sig.fs / 2)  # Real DC and Nyquist bins have a different kurtosis baseline.
-    if fmin is not None:
-        m &= f >= fmin
-    if fmax is not None:
-        m &= f <= fmax
-    return {"freq_hz": f[m], "kurtosis": sk[m], "max_freq_hz": float(f[m][np.argmax(sk[m])]), "df_hz": sig.fs / nfft}
+    return _wandas.spectral_kurtosis(sig.x, sig.fs, sig.unit, nfft, overlap, fmin, fmax)
 
 
 @tool("Rotating machinery")
@@ -152,14 +110,7 @@ def envelope_spectrum(signal: str, channel: int, band_hz: list[float], filter_or
     sig = load_signal(signal, channel)
     if not 0 < lo < hi < sig.fs / 2:
         raise ValueError(f'band_hz must satisfy 0 < lower < upper < fs/2 = {sig.fs / 2}')
-    sos = sps.butter(filter_order, [lo, hi], btype="band", fs=sig.fs, output="sos")
-    env = np.abs(sps.hilbert(sps.sosfiltfilt(sos, sig.x)))
-    env -= env.mean()
-    w = sps.get_window(window, len(env))
-    f = np.fft.rfftfreq(len(env), 1 / sig.fs)
-    amp = np.sqrt(2) * np.abs(np.fft.rfft(env * w)) / np.sum(w)
-    m = f <= fmax
-    return {"freq_hz": f[m], "amplitude": amp[m], "df_hz": sig.fs / len(env), "unit": sig.unit, "band_hz": band_hz}
+    return _wandas.envelope_spectrum(sig.x, sig.fs, sig.unit, band_hz, filter_order, fmax, window)
 
 
 @tool("Rotating machinery")
