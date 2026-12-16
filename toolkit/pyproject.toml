@@ -1,0 +1,17 @@
+[project]
+name = "aabench-toolkit"
+version = "0.1.0.dev1"
+description = "Python tools for acoustic and vibration analysis in Acoustic Agent Bench"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.7"]
+psycho = ["mosqito>=1.2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["aabench_toolkit*"]
