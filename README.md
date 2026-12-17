@@ -30,7 +30,7 @@ Agents can call `aabench_toolkit` functions in Python or through an MCP server. 
 
 ## Results
 
-**v0.2.0 · December 16, 2026**
+**v0.2.0 · December 16, 2026** · [Interactive leaderboard](https://kasahart.github.io/acoustic-agent-bench-public/)
 
 ![Scores for 17 configurations. Claude Opus 5.5 (high) scored 1,570 out of 1,600, Claude Fable 5.2 (unset) scored 1,566, and GPT-6.3-Astra (high) scored 1,560.](./results.en.png)
 
