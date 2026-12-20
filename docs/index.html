@@ -107,8 +107,8 @@ const T = {
       <li>Each task is worth 100 points: problem framing 25, accuracy against private reference values 40, technical explanation for engineers 20, and operator communication 15. A missing submission scores zero.</li>
       <li>The line under each bar is a 95% interval from resampling tasks. Overlapping intervals mean the difference is not reliable. Each configuration ran once and received one evaluation.</li>
       <li>Scoring combines automated numerical checks with an assessment by Claude Opus 5.5, which did not see which model produced each answer.</li>
-      <li>Execution environments varied: Claude Code subagents, Claude Code and Codex CLI in Docker, and local llama.cpp or llama-server. "Unset" means no reasoning effort was specified.</li>
-      <li>DeepSeek-V4.1-Flash-1214 used Unsloth's UD-IQ1_S quantization (233 GB of weights) with <code>reasoning_effort</code> 75. A Qwen3.5-4B trial with a reduced execution budget is not shown.</li>
+      <li>Execution environments varied: Claude Code subagents, Claude Code and Codex CLI in Docker, local llama.cpp or llama-server, and the DeepSeek API. "Unset" means no reasoning effort was specified.</li>
+      <li>DeepSeek-V4.1-Flash-1214 UD-IQ1_S used Unsloth's quantization (233 GB of weights) with <code>reasoning_effort</code> 75; the API row used DeepSeek's official API with <code>reasoning_effort</code> max. A Qwen3.5-4B trial with a reduced execution budget is not shown.</li>
       <li>Tasks, input data, reference answers and detailed grading procedures remain private to prevent leakage.</li></ul>`,
     footer: 'Data: <a href="leaderboard.json">leaderboard.json</a>',
   },
@@ -128,8 +128,8 @@ const T = {
       <li>1 問 100 点で、課題設計 25 点、非公開の正解値との照合 40 点、専門家向けの説明 20 点、現場向けの説明 15 点です。未提出の問題は 0 点です。</li>
       <li>棒の下の線は、問題を再標本化して求めた 95% 区間です。区間が重なる差は確かとは言えません。各構成は 1 回ずつ実行し、1 回ずつ採点しました。</li>
       <li>採点は数値の自動照合と Claude Opus 5.5 による評価の組み合わせで、評価側はどのモデルの回答かを知りません。</li>
-      <li>実行環境は構成ごとに異なります（Claude Code のサブエージェント、Docker 上の Claude Code と Codex CLI、ローカルの llama.cpp・llama-server）。「指定なし」は推論の強さを指定していない実行です。</li>
-      <li>DeepSeek-V4.1-Flash-1214 は Unsloth の UD-IQ1_S 量子化（重み 233 GB）、<code>reasoning_effort</code> 75 で実行しました。実行予算を減らした Qwen3.5-4B の試行は載せていません。</li>
+      <li>実行環境は構成ごとに異なります（Claude Code のサブエージェント、Docker 上の Claude Code と Codex CLI、ローカルの llama.cpp・llama-server、DeepSeek の API）。「指定なし」は推論の強さを指定していない実行です。</li>
+      <li>DeepSeek-V4.1-Flash-1214 の UD-IQ1_S は Unsloth の量子化（重み 233 GB）、<code>reasoning_effort</code> 75、API の行は DeepSeek の公式 API、<code>reasoning_effort</code> max で実行しました。実行予算を減らした Qwen3.5-4B の試行は載せていません。</li>
       <li>情報の漏れを防ぐため、問題、入力データ、正解、採点の細部は公開していません。</li></ul>`,
     footer: 'データ：<a href="leaderboard.json">leaderboard.json</a>',
   },
