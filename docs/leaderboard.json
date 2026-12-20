@@ -1,6 +1,6 @@
 {
  "version": "0.2.0",
- "updated": "2026-12-16",
+ "updated": "2026-12-20",
  "max_points": 1600,
  "domain_max": {
   "noise": 700,
@@ -261,6 +261,34 @@
    "run_date": "2026-12-09"
   },
   {
+   "model": "DeepSeek-V4.1-Flash-1214 API",
+   "provider": "DeepSeek",
+   "effort_en": "reasoning_effort max",
+   "effort_ja": "reasoning_effort max",
+   "harness_en": "DeepSeek API",
+   "harness_ja": "DeepSeek API",
+   "points": 1448,
+   "total": 0.905,
+   "ci": [
+    0.865,
+    0.943
+   ],
+   "categories": {
+    "framing": 0.98,
+    "accuracy": 0.91,
+    "technical": 0.9,
+    "operator": 0.75
+   },
+   "domains": {
+    "noise": 673,
+    "rotating": 603,
+    "structure": 172
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-20"
+  },
+  {
    "model": "Claude Haiku 5.5",
    "provider": "Anthropic",
    "effort_en": "high",
@@ -287,6 +315,34 @@
    "submitted": 16,
    "tasks": 16,
    "run_date": "2026-12-09"
+  },
+  {
+   "model": "Muse Glimmer 1.5 30B Q8_0",
+   "provider": "Meta",
+   "effort_en": "xhigh",
+   "effort_ja": "xhigh",
+   "harness_en": "llama-server, local",
+   "harness_ja": "llama-server（ローカル）",
+   "points": 1410,
+   "total": 0.881,
+   "ci": [
+    0.815,
+    0.94
+   ],
+   "categories": {
+    "framing": 0.99,
+    "accuracy": 0.82,
+    "technical": 0.9,
+    "operator": 0.84
+   },
+   "domains": {
+    "noise": 637,
+    "rotating": 614,
+    "structure": 159
+   },
+   "submitted": 16,
+   "tasks": 16,
+   "run_date": "2026-12-20"
   },
   {
    "model": "Claude Opus 5.5",

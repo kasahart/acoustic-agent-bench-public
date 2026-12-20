@@ -30,9 +30,9 @@ Agents can call `aabench_toolkit` functions in Python or through an MCP server. 
 
 ## Results
 
-**v0.2.0 · December 16, 2026** · [Interactive leaderboard](https://kasahart.github.io/acoustic-agent-bench-public/)
+**v0.2.0 · December 20, 2026** · [Interactive leaderboard](https://kasahart.github.io/acoustic-agent-bench-public/)
 
-![Scores for 17 configurations. Claude Opus 5.5 (high) scored 1,570 out of 1,600, Claude Fable 5.2 (unset) scored 1,566, and GPT-6.3-Astra (high) scored 1,560.](./results.en.png)
+![Scores for 19 configurations. Claude Opus 5.5 (high) scored 1,570 out of 1,600, Claude Fable 5.2 (unset) scored 1,566, and GPT-6.3-Astra (high) scored 1,560.](./results.en.png)
 
 Blue bars show total points across 16 tasks. Darker green indicates a higher percentage of the points available in each category. Each configuration ran once and received one evaluation. The execution environments varied, so small differences do not establish a reliable ranking.
 
@@ -45,8 +45,8 @@ Scoring combines automated numerical checks with an assessment by Claude Opus 5.
 
 - Claude Opus 5.5, Fable 5.2, Sonnet 5.5, and Haiku 5.5 ran as Claude Code subagents. “Unset” means the run did not explicitly specify a reasoning effort.
 - Claude Opus 5, 4.8, and 4.5 ran in Claude Code, and the GPT models ran in Codex CLI. Both environments used Docker.
-- Qwen models ran locally with llama-server. “On” means thinking mode was enabled. The chart excludes a separate trial with a reduced execution budget.
-- DeepSeek-V4.1-Flash-1214 ran locally with llama.cpp using Unsloth’s UD-IQ1_S quantization (233 GB of weights) and `reasoning_effort` 75. It did not submit an answer for one task, which scored zero.
+- Qwen models and Muse Glimmer 1.5 30B (Unsloth’s Q8_0) ran locally with llama-server. “On” means thinking mode was enabled. The chart excludes a separate trial with a reduced execution budget.
+- DeepSeek-V4.1-Flash-1214 ran twice. The UD-IQ1_S row ran locally with llama.cpp using Unsloth’s UD-IQ1_S quantization (233 GB of weights) and `reasoning_effort` 75. It did not submit an answer for one task, which scored zero. The API row used DeepSeek’s official API with `reasoning_effort` max.
 
 </details>
 
